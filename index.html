@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCivic | Civic Reporting Demo</title>
+  <link rel="stylesheet" href="static/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand">
+        <a href="/SmartCivic/">SmartCivic</a>
+        <span class="brand-tag">Modern civic reporting demo</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="nav-link" href="#about">About</a>
+        <a class="nav-link" href="#features">Features</a>
+        <a class="nav-link" href="#run">Run Locally</a>
+        <a class="nav-link" href="https://github.com/shiva009-cmd/SmartCivic">GitHub</a>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="portal-hero" id="main">
+        <div class="hero-copy">
+          <span class="brand-badge">SmartCivic</span>
+          <h1>SmartCivic is a Python Flask civic reporting demo.</h1>
+          <p>This repository contains the source code for a local civic issue reporting portal with live GPS capture, photo upload, and role-based dashboards.</p>
+          <p>The app runs locally with Python, and this page is a static GitHub Pages landing page.</p>
+          <a class="primary-button" href="https://github.com/shiva009-cmd/SmartCivic">View source on GitHub</a>
+          <a class="secondary-button" href="#run">Launch locally</a>
+        </div>
+        <div class="hero-glass">
+          <div class="hero-glass-head">
+            <span class="hero-label">Why SmartCivic?</span>
+            <p>A clean demo for civic reporting workflows, department routing, and shared complaint links.</p>
+          </div>
+          <div class="search-card">
+            <div class="search-input">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Search features" aria-label="Search" disabled />
+            </div>
+            <div class="search-actions">
+              <button type="button" class="secondary-button" disabled>Search</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="about">
+        <h2>About this project</h2>
+        <p>SmartCivic is built with Flask and uses in-memory complaint storage for demo purposes. It is not currently hosted as a live Python web app on GitHub Pages.</p>
+        <p>To use the full application, run it locally with Python in the repository folder.</p>
+      </section>
+
+      <section class="panel" id="features">
+        <h2>Features</h2>
+        <ul>
+          <li>Citizen issue submission with photo upload</li>
+          <li>Live geolocation capture</li>
+          <li>Role-based dashboards for departments and officers</li>
+          <li>Shareable complaint links</li>
+          <li>Static GitHub Pages landing page for the repository</li>
+        </ul>
+      </section>
+
+      <section class="panel" id="run">
+        <h2>Run locally</h2>
+        <p>Open a terminal in <code>C:\SmartCivic</code>, activate the virtual environment, then run:</p>
+        <pre><code>.\.venv\Scripts\Activate.ps1
+python app.py</code></pre>
+        <p>Then open <strong>http://127.0.0.1:5000</strong> in your browser.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
