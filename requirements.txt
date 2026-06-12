@@ -1,0 +1,4 @@
+Flask==3.0.0
+Werkzeug==3.0.0
+
+# Additional dependencies can be added here for future AI or mapping features.

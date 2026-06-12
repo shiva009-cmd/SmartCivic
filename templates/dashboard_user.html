@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Citizen Dashboard - Smart Civic{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid user-dashboard">
+  <section class="panel hero-panel">
+    <div class="hero-copy">
+      <span class="brand-badge">{{ app_name }}</span>
+      <h1>Welcome back, {{ current_user.name }}</h1>
+      <p>{{ portal_tagline }} citizen dashboard for issue tracking and progress monitoring.</p>
+    </div>
+    <div class="hero-actions">
+      <a href="{{ url_for('index') }}" class="primary-button">Report New Issue</a>
+    </div>
+  </section>
+
+  <section class="panel stats-panel">
+    <h2>My Report Overview</h2>
+    <div class="stats-grid">
+      <div class="stat-card"><strong>{{ summary.total }}</strong><span>Total reports</span></div>
+      <div class="stat-card"><strong>{{ summary.pending }}</strong><span>Pending issues</span></div>
+      <div class="stat-card"><strong>{{ summary.resolved }}</strong><span>Resolved requests</span></div>
+    </div>
+  </section>
+
+  <section class="panel table-panel">
+    <h2>Your Submitted Issues</h2>
+    {% if complaints %}
+      <div class="table-scroll">
+        <table class="dashboard-table">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Issue</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Region</th>
+              <th>Submitted</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for complaint in complaints %}
+              <tr>
+                <td>{{ complaint.id[:8] }}</td>
+                <td>{{ complaint.issue_type }}</td>
+                <td>{{ complaint.department }}</td>
+                <td><span class="status-pill status-{{ complaint.status|lower|replace(' ', '-') }}">{{ complaint.status }}</span></td>
+                <td>{{ complaint.region }}</td>
+                <td>{{ complaint.submitted_at[:16].replace('T', ' ') }}</td>
+                <td>
+                  <a href="{{ url_for('view_shared_complaint', share_token=complaint.share_token) }}" class="secondary-button" target="_blank">Share</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty-state">You have no complaints yet. Submit a report to get started.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

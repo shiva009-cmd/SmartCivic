@@ -1,0 +1,12 @@
+# Python virtual environment
+.venv/
+
+# Uploaded media and temp files
+uploads/
+
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+
+# Editor directories
+.vscode/

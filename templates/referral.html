@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Issue Referral Gallery - {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="portal-hero referral-hero">
+  <div class="hero-copy">
+    <span class="brand-badge">{{ app_name }} Referral</span>
+    <h1>Common civic issues — real-world examples</h1>
+    <p>Browse actual reported issues to understand what can be submitted through SmartCivic.</p>
+  </div>
+</section>
+
+<section class="panel referral-panel">
+  <div class="panel-heading">
+    <h2>Civic issue categories</h2>
+    <p>Learn about the types of problems you can report and get them resolved quickly.</p>
+  </div>
+  <div class="referral-grid">
+    {% for ref in referral_images %}
+      <article class="referral-card">
+        {% if ref.image %}
+          <div class="ref-image">
+            <img src="{{ ref.image }}" alt="{{ ref.title }}" />
+          </div>
+        {% endif %}
+        <div class="ref-header">
+          <strong>{{ ref.title }}</strong>
+          <span class="ref-severity" data-severity="{{ ref.severity|lower }}">{{ ref.severity }}</span>
+        </div>
+        <p class="ref-description">{{ ref.description }}</p>
+        <div class="ref-meta">
+          <span class="ref-type">{{ ref.type }}</span>
+          {% for tag in ref.tags %}
+            <span class="ref-tag">{{ tag }}</span>
+          {% endfor %}
+        </div>
+        <a href="{{ url_for('index') }}#report-section" class="ref-action">Report similar issue</a>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

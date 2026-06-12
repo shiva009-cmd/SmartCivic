@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Gallery - {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="portal-hero gallery-hero">
+  <div class="hero-copy">
+    <span class="brand-badge">{{ app_name }} Gallery</span>
+    <h1>Issue imagery and reporting previews</h1>
+    <p>Explore the gallery of sample issue scenarios and visual references for better reporting.</p>
+  </div>
+</section>
+
+<section class="panel gallery-panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Visual report categories</h2>
+      <p>These representative visuals help users understand the type of issue they can submit.</p>
+    </div>
+  </div>
+  <div class="ai-gallery">
+    {% for item in issue_suggestions %}
+      <article class="ai-card">
+        <img src="{{ url_for('static', filename=item.image) }}" alt="Preview for {{ item.title }}" />
+        <div class="ai-copy">
+          <strong>{{ item.title }}</strong>
+          <p>{{ item.description }}</p>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

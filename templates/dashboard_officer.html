@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Regional Officer Dashboard - Smart Civic{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid officer-dashboard">
+  <section class="panel hero-panel">
+    <span class="brand-badge">{{ app_name }}</span>
+    <h1>Regional Command Center</h1>
+    <p>View, escalate, and coordinate issues within the {{ summary.region }} region.</p>
+  </section>
+
+  <section class="panel stats-panel">
+    <h2>Sector Summary</h2>
+    <div class="stats-grid">
+      <div class="stat-card"><strong>{{ summary.total }}</strong><span>Regional complaints</span></div>
+      {% for status, count in summary.by_status.items() %}
+        <div class="stat-card"><strong>{{ count }}</strong><span>{{ status }}</span></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel table-panel">
+    <h2>Department Load</h2>
+    <div class="breakdown-grid">
+      {% for department, count in summary.by_department.items() %}
+        {% if count > 0 %}
+          <div class="breakdown-card">
+            <strong>{{ count }}</strong>
+            <span>{{ department }}</span>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel table-panel">
+    <h2>Sector Complaints</h2>
+    {% if complaints %}
+      <div class="table-scroll">
+        <table class="dashboard-table">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Issue</th>
+              <th>Dept</th>
+              <th>Status</th>
+              <th>Citizen</th>
+              <th>Region</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for complaint in complaints %}
+              <tr>
+                <td>{{ complaint.id[:8] }}</td>
+                <td>{{ complaint.issue_type }}</td>
+                <td>{{ complaint.department }}</td>
+                <td><span class="status-pill status-{{ complaint.status|lower|replace(' ', '-') }}">{{ complaint.status }}</span></td>
+                <td>{{ complaint.reported_name }}</td>
+                <td>{{ complaint.region }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty-state">No current complaints in your sector.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

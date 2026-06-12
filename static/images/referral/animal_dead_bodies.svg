@@ -1,0 +1,17 @@
+<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="animalBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#9d7d66;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#6b5344;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#animalBg)"/>
+  <ellipse cx="200" cy="140" rx="70" ry="50" fill="#4a3f33"/>
+  <circle cx="170" cy="120" r="25" fill="#5a4f43"/>
+  <circle cx="230" cy="120" r="25" fill="#5a4f43"/>
+  <circle cx="165" cy="115" r="8" fill="#2a2422"/>
+  <circle cx="235" cy="115" r="8" fill="#2a2422"/>
+  <path d="M 200 170 L 190 200 L 210 200 Z" fill="#5a4f43"/>
+  <path d="M 200 170 L 200 220" stroke="#5a4f43" stroke-width="3"/>
+  <text x="200" y="270" text-anchor="middle" font-size="16" fill="#fff" font-weight="bold">Sanitation</text>
+</svg>

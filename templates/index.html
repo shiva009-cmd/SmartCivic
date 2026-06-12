@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ app_name }} - Professional Portal{% endblock %}
+
+{% block content %}
+<section class="portal-hero" id="main">
+  <div class="hero-copy">
+    <span class="brand-badge">{{ app_name }}</span>
+    <h1>SmartCivic — modern civic reporting for every neighborhood.</h1>
+    <p>{{ portal_tagline }} that mimics a government-style portal while staying privately operated and professional.</p>
+  </div>
+  <div class="hero-glass">
+    <div class="hero-glass-head">
+      <span class="hero-label">Live issue reporting</span>
+      <p>Submit civic problems directly with live GPS coordinates, photo evidence, and fast routing.</p>
+    </div>
+    <div class="search-card">
+      <div class="search-input">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search services or report types" aria-label="Search" />
+      </div>
+      <div class="search-actions">
+        <select aria-label="Search category">
+          <option>All Categories</option>
+          <option>Road Works</option>
+          <option>Waste Management</option>
+          <option>Drainage</option>
+          <option>Water Services</option>
+          <option>Lighting</option>
+        </select>
+        <button type="button" class="primary-button">Search</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="portal-grid">
+  <section id="report-section" class="panel report-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Report a civic issue</h2>
+        <p>Submit your issue directly through the portal without logging in. Live GPS coordinates are captured automatically.</p>
+      </div>
+      <span class="status-pill status-received">Live reporting</span>
+    </div>
+
+    <form id="complaint-form" method="post" action="{{ url_for('submit_complaint') }}" enctype="multipart/form-data" class="report-form">
+      <label for="reporter_name">Your name</label>
+      <input id="reporter_name" name="reporter_name" placeholder="Name (optional)" />
+
+      <label for="description">Problem Description</label>
+      <textarea id="description" name="description" placeholder="Describe the issue clearly" rows="5"></textarea>
+
+      <label for="issue_type">Issue Type</label>
+      <select id="issue_type" name="issue_type">
+        <option value="">Let AI classify automatically</option>
+        <option value="Road Works">Road Works</option>
+        <option value="Waste Management">Waste Management</option>
+        <option value="Drainage">Drainage</option>
+        <option value="Water Services">Water Services</option>
+        <option value="Lighting">Lighting</option>
+      </select>
+
+      <label>Suggested problem templates</label>
+      <div class="template-grid" id="template-grid">
+        {% for item in issue_suggestions %}
+          <button type="button" class="template-card" data-type="{{ item.type }}" data-description="{{ item.description }}">
+            <img src="{{ url_for('static', filename=item.image) }}" alt="{{ item.title }}" />
+            <div class="template-body">
+              <strong>{{ item.title }}</strong>
+              <p>{{ item.description }}</p>
+            </div>
+          </button>
+        {% endfor %}
+      </div>
+
+      <label for="photo">Upload a photo</label>
+      <input type="file" id="photo" name="photo" accept="image/*" />
+      <div id="photo-preview" class="preview"></div>
+
+      <div class="location-grid">
+        <div>
+          <label>Live coordinates</label>
+          <div class="location-row">
+            <button id="capture-location" type="button">Capture Location</button>
+            <span id="location-message">Click to capture live GPS coordinates</span>
+          </div>
+        </div>
+        <div class="location-xy">
+          <div><strong>Latitude</strong> <span id="coordinate-lat">—</span></div>
+          <div><strong>Longitude</strong> <span id="coordinate-lng">—</span></div>
+        </div>
+      </div>
+
+      <input type="hidden" id="latitude" name="latitude" />
+      <input type="hidden" id="longitude" name="longitude" />
+      <button type="submit" class="primary-button">Submit complaint</button>
+    </form>
+  </section>
+
+</div>
+
+<section id="feed-section" class="panel feed-panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Recent public reports</h2>
+      <p>Live portal feed of the latest complaints and routing status.</p>
+    </div>
+    <a class="secondary-button" href="{{ url_for('login') }}">Login for dashboard</a>
+  </div>
+  <div id="complaint-feed" class="feed"></div>
+</section>
+{% endblock %}

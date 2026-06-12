@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Host Dashboard - Smart Civic{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid host-dashboard">
+  <section class="panel hero-panel">
+    <span class="brand-badge">{{ app_name }}</span>
+    <h1>Host Administration</h1>
+    <p>Monitor complaint flow and department performance for the {{ summary.region }} region.</p>
+  </section>
+
+  <section class="panel stats-panel">
+    <h2>{{ summary.region }} Overview</h2>
+    <div class="stats-grid">
+      <div class="stat-card"><strong>{{ summary.total }}</strong><span>Total regional complaints</span></div>
+      {% for status, count in summary.by_status.items() %}
+        <div class="stat-card"><strong>{{ count }}</strong><span>{{ status }}</span></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel table-panel">
+    <h2>Department Breakdown</h2>
+    <div class="breakdown-grid">
+      {% for department, count in summary.by_department.items() %}
+        {% if count > 0 %}
+          <div class="breakdown-card">
+            <strong>{{ count }}</strong>
+            <span>{{ department }}</span>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel table-panel">
+    <h2>Regional Complaints</h2>
+    {% if complaints %}
+      <div class="table-scroll">
+        <table class="dashboard-table">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Issue</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Citizen</th>
+              <th>Submitted</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for complaint in complaints %}
+              <tr>
+                <td>{{ complaint.id[:8] }}</td>
+                <td>{{ complaint.issue_type }}</td>
+                <td>{{ complaint.department }}</td>
+                <td><span class="status-pill status-{{ complaint.status|lower|replace(' ', '-') }}">{{ complaint.status }}</span></td>
+                <td>{{ complaint.reported_name }}</td>
+                <td>{{ complaint.submitted_at[:16].replace('T', ' ') }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty-state">No complaints have been logged for this region yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+[
+  {
+    "type": "Road Works",
+    "title": "Pothole / Road Damage",
+    "description": "Large pothole on the main road causing vehicle damage.",
+    "image": "images/issue_road.svg"
+  },
+  {
+    "type": "Waste Management",
+    "title": "Garbage Overflow",
+    "description": "Trash bins overflowing and litter spread across the street.",
+    "image": "images/issue_waste.svg"
+  },
+  {
+    "type": "Drainage",
+    "title": "Blocked Drainage",
+    "description": "Stormwater drain blocked, causing standing water and flooding.",
+    "image": "images/issue_drainage.svg"
+  },
+  {
+    "type": "Water Services",
+    "title": "Water Leakage",
+    "description": "Burst pipe leaking water near the sidewalk.",
+    "image": "images/issue_water.svg"
+  },
+  {
+    "type": "Lighting",
+    "title": "Street Light Failure",
+    "description": "Street lamp not working at night, creating a dark area.",
+    "image": "images/issue_lighting.svg"
+  }
+]

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260" viewBox="0 0 420 260">
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f766e" />
+      <stop offset="100%" stop-color="#2dd4bf" />
+    </linearGradient>
+  </defs>
+  <rect width="420" height="260" rx="28" ry="28" fill="url(#g2)"/>
+  <rect x="108" y="88" width="204" height="112" rx="18" fill="rgba(255,255,255,0.15)" />
+  <path d="M154 112h112v12H154z" fill="#fff" opacity="0.9" />
+  <path d="M170 138h80v10h-80z" fill="#fff" opacity="0.8" />
+  <path d="M180 162h60v10h-60z" fill="#fff" opacity="0.7" />
+  <circle cx="80" cy="170" r="28" fill="#fff" opacity="0.18" />
+  <circle cx="340" cy="170" r="28" fill="#fff" opacity="0.18" />
+  <text x="210" y="196" fill="#fff" font-size="26" font-weight="700" text-anchor="middle" font-family="Inter, sans-serif">Waste</text>
+  <text x="210" y="222" fill="#fff" font-size="16" text-anchor="middle" font-family="Inter, sans-serif">Overflow</text>
+</svg>

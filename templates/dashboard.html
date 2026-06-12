@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Smart Civic{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  <section class="panel summary-panel">
+    <h2>Welcome, {{ current_user.name }}</h2>
+    <p>You are signed in as a <strong>{{ role_labels[current_user.role] }}</strong>.</p>
+
+    {% if section == 'user' %}
+      <div class="stats-grid">
+        <div class="stat-card"><strong>{{ summary.total }}</strong><span>Total reports</span></div>
+        <div class="stat-card"><strong>{{ summary.pending }}</strong><span>Pending issues</span></div>
+        <div class="stat-card"><strong>{{ summary.resolved }}</strong><span>Resolved cases</span></div>
+      </div>
+      <a class="primary-button" href="{{ url_for('index') }}">Report a new issue</a>
+    {% elif section == 'department' %}
+      <div class="stats-grid">
+        <div class="stat-card"><strong>{{ summary.total }}</strong><span>Department complaints</span></div>
+        <div class="stat-card"><strong>{{ summary.received }}</strong><span>Received</span></div>
+        <div class="stat-card"><strong>{{ summary.in_progress }}</strong><span>In progress</span></div>
+        <div class="stat-card"><strong>{{ summary.resolved }}</strong><span>Resolved</span></div>
+      </div>
+    {% else %}
+      <div class="stats-grid">
+        <div class="stat-card"><strong>{{ summary.total }}</strong><span>Region complaints</span></div>
+        {% for dept, count in summary.by_department.items() %}
+          {% if count > 0 %}
+            <div class="stat-card"><strong>{{ count }}</strong><span>{{ dept }}</span></div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="panel list-panel">
+    <h2>{% if section == 'user' %}Your Requests{% elif section == 'department' %}Department Issues{% else %}Regional Complaints{% endif %}</h2>
+    {% if complaints %}
+      <div class="table-scroll">
+        <table class="dashboard-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Issue</th>
+              <th>Department</th>
+              <th>Region</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for complaint in complaints %}
+              <tr>
+                <td>{{ complaint.id[:8] }}</td>
+                <td>{{ complaint.issue_type }}</td>
+                <td>{{ complaint.department }}</td>
+                <td>{{ complaint.region }}</td>
+                <td>{{ complaint.status }}</td>
+                <td>{{ complaint.submitted_at[:16].replace('T', ' ') }}</td>
+                <td>
+                  {% if section != 'user' %}
+                    <form method="post" action="{{ url_for('update_complaint_status', complaint_id=complaint.id) }}" class="status-form">
+                      <select name="new_status">
+                        {% for status in ['Received', 'In Progress', 'Resolved', 'Needs Review'] %}
+                          <option value="{{ status }}" {% if complaint.status == status %}selected{% endif %}>{{ status }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit">Update</button>
+                    </form>
+                  {% else %}
+                    <span class="badge">{{ complaint.status }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty-state">No complaints found for your view yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

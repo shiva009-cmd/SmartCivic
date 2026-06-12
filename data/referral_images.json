@@ -1,0 +1,62 @@
+[
+  {
+    "id": "pothole",
+    "type": "Road Works",
+    "title": "Pothole / Road Damage",
+    "description": "Large pothole on the main road causing vehicle damage and safety hazards.",
+    "severity": "High",
+    "tags": ["road", "damage", "safety"],
+    "image": "/static/images/referral/pothole.svg",
+    "image_credit": "Civic Issue Database"
+  },
+  {
+    "id": "lighting_failure",
+    "type": "Lighting",
+    "title": "Street Light Failure",
+    "description": "Street lamp not working at night, creating a dark area and safety concern.",
+    "severity": "Medium",
+    "tags": ["lighting", "safety", "infrastructure"],
+    "image": "/static/images/referral/lighting_failure.svg",
+    "image_credit": "Civic Issue Database"
+  },
+  {
+    "id": "drainage_overflow",
+    "type": "Drainage",
+    "title": "Drainage Overflow",
+    "description": "Stormwater drain blocked or overflowing, causing standing water and flooding.",
+    "severity": "High",
+    "tags": ["drainage", "flooding", "water"],
+    "image": "/static/images/referral/drainage_overflow.svg",
+    "image_credit": "Civic Issue Database"
+  },
+  {
+    "id": "water_pipe_leakage",
+    "type": "Water Services",
+    "title": "Water Pipe Leakage",
+    "description": "Burst pipe leaking water near the sidewalk, causing water loss and infrastructure damage.",
+    "severity": "High",
+    "tags": ["water", "leak", "infrastructure"],
+    "image": "/static/images/referral/water_pipe_leakage.svg",
+    "image_credit": "Civic Issue Database"
+  },
+  {
+    "id": "animal_dead_bodies",
+    "type": "General Services",
+    "title": "Animal Dead Bodies on Road",
+    "description": "Dead animal on road requiring removal for public health and safety.",
+    "severity": "Medium",
+    "tags": ["sanitation", "health", "removal"],
+    "image": "/static/images/referral/animal_dead_bodies.svg",
+    "image_credit": "Civic Issue Database"
+  },
+  {
+    "id": "garbage_overflow",
+    "type": "Waste Management",
+    "title": "Garbage Overflow",
+    "description": "Trash bins overflowing and litter spread across the street, causing sanitation issues.",
+    "severity": "High",
+    "tags": ["waste", "sanitation", "litter"],
+    "image": "/static/images/referral/garbage_overflow.svg",
+    "image_credit": "Civic Issue Database"
+  }
+]

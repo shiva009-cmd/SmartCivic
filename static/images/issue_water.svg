@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260" viewBox="0 0 420 260">
+  <defs>
+    <linearGradient id="g4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#60a5fa" />
+    </linearGradient>
+  </defs>
+  <rect width="420" height="260" rx="28" ry="28" fill="url(#g4)"/>
+  <path d="M210 60c-36 38-58 72-58 98 0 26 22 48 50 48s50-22 50-48c0-26-22-60-58-98z" fill="rgba(255,255,255,0.18)" />
+  <path d="M210 54c-40 42-58 76-58 104 0 28 24 50 54 50s54-22 54-50c0-28-18-62-58-104z" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" />
+  <circle cx="184" cy="104" r="12" fill="#fff" opacity="0.9" />
+  <text x="210" y="186" fill="#fff" font-size="26" font-weight="700" text-anchor="middle" font-family="Inter, sans-serif">Water</text>
+  <text x="210" y="212" fill="#fff" font-size="16" text-anchor="middle" font-family="Inter, sans-serif">Leak</text>
+</svg>

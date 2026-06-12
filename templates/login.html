@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Smart Civic{% endblock %}
+
+{% block content %}
+<div class="login-layout">
+  <section class="panel login-panel">
+    <div class="login-header">
+      <span class="brand-badge">{{ app_name }}</span>
+      <div>
+        <h2>{{ app_name }} Login</h2>
+        <p>Secure access to the professional civic portal.</p>
+      </div>
+    </div>
+
+    <form method="post" class="login-form">
+      <label for="username">Username</label>
+      <input id="username" name="username" placeholder="Enter username" required autocomplete="username" />
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" placeholder="Enter password" required autocomplete="current-password" />
+
+      <button type="submit" class="primary-button">Sign In</button>
+    </form>
+  </section>
+
+  <section class="panel account-panel">
+    <div class="tab-nav">
+      <button type="button" class="tab-button active" data-tab="citizen">Citizen</button>
+      <button type="button" class="tab-button" data-tab="department">Department</button>
+      <button type="button" class="tab-button" data-tab="regional">Host / Regional</button>
+    </div>
+
+    <div class="tab-content active" id="tab-citizen">
+      <h3>Citizen accounts</h3>
+      <ul>
+        <li><strong>citizen1</strong> · <em>citizen123</em></li>
+        <li><strong>citizen2</strong> · <em>user123</em></li>
+      </ul>
+    </div>
+
+    <div class="tab-content" id="tab-department">
+      <h3>Department accounts</h3>
+      <ul>
+        <li><strong>road_officer</strong> · <em>road123</em></li>
+        <li><strong>waste_officer</strong> · <em>waste123</em></li>
+        <li><strong>drain_officer</strong> · <em>drain123</em></li>
+        <li><strong>water_officer</strong> · <em>water123</em></li>
+        <li><strong>lighting_officer</strong> · <em>light123</em></li>
+      </ul>
+    </div>
+
+    <div class="tab-content" id="tab-regional">
+      <h3>Host / regional accounts</h3>
+      <ul>
+        <li><strong>host_admin</strong> · <em>host123</em></li>
+        <li><strong>north_officer</strong> · <em>north123</em></li>
+        <li><strong>south_officer</strong> · <em>south123</em></li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.tab-button');
+  const contents = document.querySelectorAll('.tab-content');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((button) => button.classList.remove('active'));
+      contents.forEach((panel) => panel.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+{% endblock %}

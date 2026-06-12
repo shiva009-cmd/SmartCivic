@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Shared Report - {{ app_name }}{% endblock %}
+
+{% block content %}
+<section class="panel shared-complaint-panel">
+  <div class="complaint-view">
+    <div class="complaint-header">
+      <span class="brand-badge">Shared Report</span>
+      <h1>{{ complaint.issue_type }}</h1>
+      <p class="complaint-ref">Reference: {{ complaint.id[:12] }}</p>
+    </div>
+
+    <div class="complaint-details-grid">
+      <div class="detail-block">
+        <span class="label">Reporter</span>
+        <p>{{ complaint.reported_name }}</p>
+      </div>
+      <div class="detail-block">
+        <span class="label">Status</span>
+        <p><span class="status-pill status-{{ complaint.status|lower|replace(' ', '-') }}">{{ complaint.status }}</span></p>
+      </div>
+      <div class="detail-block">
+        <span class="label">Department</span>
+        <p>{{ complaint.department }}</p>
+      </div>
+      <div class="detail-block">
+        <span class="label">Region</span>
+        <p>{{ complaint.region }}</p>
+      </div>
+      <div class="detail-block">
+        <span class="label">Submitted</span>
+        <p>{{ complaint.submitted_at[:16].replace('T', ' ') }}</p>
+      </div>
+      <div class="detail-block">
+        <span class="label">Location</span>
+        <p>Lat: {{ complaint.location.latitude|round(4) }}, Lng: {{ complaint.location.longitude|round(4) }}</p>
+      </div>
+    </div>
+
+    <div class="complaint-description">
+      <h3>Issue Description</h3>
+      <p>{{ complaint.description }}</p>
+    </div>
+
+    {% if complaint.photo %}
+      <div class="complaint-photo">
+        <img src="{{ url_for('static', filename='uploads/' + complaint.photo) }}" alt="Issue photo" />
+      </div>
+    {% endif %}
+
+    <div class="complaint-actions">
+      <a href="{{ url_for('index') }}#report-section" class="primary-button">Report similar issue</a>
+      <a href="{{ url_for('index') }}" class="secondary-button">Back to home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
