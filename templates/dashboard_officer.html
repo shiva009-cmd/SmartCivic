@@ -1,71 +1,171 @@
 {% extends 'base.html' %}
 
-{% block title %}Regional Officer Dashboard - Smart Civic{% endblock %}
+{% block title %}Field Officer Mobile System - SmartCivic AI{% endblock %}
 
 {% block content %}
 <div class="dashboard-grid officer-dashboard">
-  <section class="panel hero-panel">
-    <span class="brand-badge">{{ app_name }}</span>
-    <h1>Regional Command Center</h1>
-    <p>View, escalate, and coordinate issues within the {{ summary.region }} region.</p>
-  </section>
-
-  <section class="panel stats-panel">
-    <h2>Sector Summary</h2>
-    <div class="stats-grid">
-      <div class="stat-card"><strong>{{ summary.total }}</strong><span>Regional complaints</span></div>
-      {% for status, count in summary.by_status.items() %}
-        <div class="stat-card"><strong>{{ count }}</strong><span>{{ status }}</span></div>
-      {% endfor %}
-    </div>
-  </section>
-
-  <section class="panel table-panel">
-    <h2>Department Load</h2>
-    <div class="breakdown-grid">
-      {% for department, count in summary.by_department.items() %}
-        {% if count > 0 %}
-          <div class="breakdown-card">
-            <strong>{{ count }}</strong>
-            <span>{{ department }}</span>
-          </div>
-        {% endif %}
-      {% endfor %}
-    </div>
-  </section>
-
-  <section class="panel table-panel">
-    <h2>Sector Complaints</h2>
-    {% if complaints %}
-      <div class="table-scroll">
-        <table class="dashboard-table">
-          <thead>
-            <tr>
-              <th>Ref</th>
-              <th>Issue</th>
-              <th>Dept</th>
-              <th>Status</th>
-              <th>Citizen</th>
-              <th>Region</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for complaint in complaints %}
-              <tr>
-                <td>{{ complaint.id[:8] }}</td>
-                <td>{{ complaint.issue_type }}</td>
-                <td>{{ complaint.department }}</td>
-                <td><span class="status-pill status-{{ complaint.status|lower|replace(' ', '-') }}">{{ complaint.status }}</span></td>
-                <td>{{ complaint.reported_name }}</td>
-                <td>{{ complaint.region }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+  <!-- Top level attendance check-in -->
+  <section class="panel" style="background: radial-gradient(circle at 100% 0%, rgba(6, 182, 212, 0.08) 0%, transparent 60%);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+      <div>
+        <span class="super-badge" id="lbl-officer-session">Field Operation Desk</span>
+        <h1 style="font-family: 'Outfit', sans-serif; font-size: 1.8rem; font-weight: 800; margin-top: 6px;">{{ current_user.name }}</h1>
+        <p style="color: var(--muted); font-size: 0.9rem;">Sector: <strong>{{ summary.region }}</strong></p>
       </div>
-    {% else %}
-      <p class="empty-state">No current complaints in your sector.</p>
-    {% endif %}
+      
+      <!-- Live Attendance check-in -->
+      <div class="location-row" style="background: rgba(255, 255, 255, 0.02); padding: 10px 18px; border-radius: 12px; border: 1px solid var(--border);">
+        <button id="officer-checkin-btn" class="primary-button" style="padding: 8px 16px; font-size: 0.85rem;">Clock-In Duty</button>
+        <span id="officer-gps-status" style="font-size: 0.82rem; color: var(--muted); font-family: var(--font-mono);">Duty Status: Offline</span>
+      </div>
+    </div>
   </section>
+
+  <!-- Active Task Queue and details -->
+  <div class="hud-grid">
+    
+    <!-- Left: Work Orders Queue -->
+    <section class="panel">
+      <h2 style="font-size: 1.25rem; font-weight: bold; margin-bottom: 16px;">Assigned Work Orders Queue</h2>
+      {% if complaints %}
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          {% for complaint in complaints %}
+            <div class="complaint-card" style="border-left: 4px solid var(--primary); background: rgba(255,255,255,0.01);">
+              <div class="card-header">
+                <strong>{{ complaint.issue_type }}</strong>
+                <span class="status-pill status-{{ complaint.status|lower|replace(' ', '-') }}">{{ complaint.status }}</span>
+              </div>
+              <p style="font-size: 0.85rem; margin-bottom: 10px;">{{ complaint.description }}</p>
+              
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.8rem; color: var(--muted);">
+                <span>Region: {{ complaint.region }}</span>
+                <span>Priority: <strong style="color: var(--primary);">{{ complaint.priority_level }}</strong></span>
+                
+                <button type="button" class="secondary-button select-task-btn" 
+                        data-id="{{ complaint.id }}" 
+                        data-desc="{{ complaint.description }}"
+                        data-lat="{{ complaint.location.latitude }}" 
+                        data-lng="{{ complaint.location.longitude }}"
+                        data-type="{{ complaint.issue_type }}"
+                        style="padding: 4px 10px; font-size: 0.78rem;">Inspect Route</button>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-state">No assigned active tickets in your region.</p>
+      {% endif %}
+    </section>
+
+    <!-- Right: Navigation and Resolution Tool -->
+    <div class="hud-panel">
+      
+      <!-- Map Navigation simulation -->
+      <section class="panel" style="padding: 20px;">
+        <h2 style="font-size: 1.15rem; font-weight: bold; margin-bottom: 12px; color: var(--primary);">GPS Routing Navigation</h2>
+        <div style="height: 180px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); margin-bottom: 12px; position: relative;">
+          <!-- Inline map overlay placeholder -->
+          <div id="officer-mini-map" style="width: 100%; height: 100%;"></div>
+        </div>
+        <div class="location-xy" style="justify-content: space-between;">
+          <div><strong>Nav Lat</strong> <span id="officer-nav-lat">—</span></div>
+          <div><strong>Nav Lng</strong> <span id="officer-nav-lng">—</span></div>
+        </div>
+      </section>
+
+      <!-- Resolution proof builder -->
+      <section class="panel" id="resolution-panel" style="display: none;">
+        <h2 style="font-size: 1.15rem; font-weight: bold; margin-bottom: 12px;">Resolution Work-Log</h2>
+        <form method="post" id="resolution-form" action="" class="report-form">
+          
+          <!-- Before-After visualization slider -->
+          <div class="form-group">
+            <label>Work Comparison (Before vs Mock After)</label>
+            <div class="slider-container">
+              <div class="before-after-slider">
+                <!-- Before image -->
+                <img src="/static/images/portal-bg.svg" class="slider-img" alt="Before" id="slider-before-img" />
+                
+                <!-- After image (glowing grid/restored illustration mockup) -->
+                <div class="slider-after-box" id="slider-after-box" style="clip-path: inset(0 0 0 50%); position: absolute; inset: 0;">
+                  <img src="/static/images/chatgpt-image-jun-12-2026.svg" class="slider-img" alt="After" />
+                </div>
+                
+                <!-- Slider handle bar -->
+                <div class="slider-handle-bar" id="slider-drag-handle" style="left: 50%;"></div>
+              </div>
+              <input type="range" min="0" max="100" value="50" class="secondary-button" id="slider-range-ctrl" style="padding: 0; width: 100%;" />
+            </div>
+          </div>
+
+          <!-- Digital signature canvas pad -->
+          <div class="form-group">
+            <label>Inspector Signoff Certificate</label>
+            <div class="sig-canvas-wrapper">
+              <canvas class="sig-canvas" id="officer-sig-pad" width="300" height="100"></canvas>
+              <div style="display: flex; gap: 8px;">
+                <button type="button" class="secondary-button" id="sig-clear-btn" style="padding: 4px 10px; font-size: 0.78rem;">Clear Pad</button>
+                <span style="font-size: 0.75rem; color: var(--muted); align-self: center;">Draw your sign above</span>
+              </div>
+            </div>
+          </div>
+
+          <input type="hidden" name="signature_data" id="officer-signature-input" value="sig_drawn_by_hand" />
+          <button type="submit" class="primary-button" style="justify-content: center; width: 100%;">Upload Proof & Close SLA</button>
+        </form>
+      </section>
+
+    </div>
+
+  </div>
 </div>
+
+<script>
+  // Mouse signature pad drawing logic
+  document.addEventListener('DOMContentLoaded', () => {
+    const canvas = document.getElementById('officer-sig-pad');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+
+    ctx.strokeStyle = '#06b6d4';
+    ctx.lineWidth = 2;
+
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX || e.touches[0].clientX) - rect.left,
+        y: (e.clientY || e.touches[0].clientY) - rect.top
+      };
+    };
+
+    const startDraw = (e) => {
+      drawing = true;
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    };
+
+    const draw = (e) => {
+      if (!drawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    };
+
+    const stopDraw = () => { drawing = false; };
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDraw);
+    canvas.addEventListener('touchstart', startDraw);
+    canvas.addEventListener('touchmove', draw);
+    canvas.addEventListener('touchend', stopDraw);
+
+    document.getElementById('sig-clear-btn').addEventListener('click', () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+  });
+</script>
 {% endblock %}

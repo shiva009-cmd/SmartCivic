@@ -1,113 +1,616 @@
 {% extends 'base.html' %}
-
-{% block title %}{{ app_name }} - Professional Portal{% endblock %}
-
+{% block title %}SmartCivic AI X — The Operating System for Future Cities{% endblock %}
 {% block content %}
-<section class="portal-hero" id="main">
+
+<!-- ══════════════════════════════════════════════════════════
+     HERO SECTION
+══════════════════════════════════════════════════════════ -->
+<section class="landing-hero" id="main">
   <div class="hero-copy">
-    <span class="brand-badge">{{ app_name }}</span>
-    <h1>SmartCivic — modern civic reporting for every neighborhood.</h1>
-    <p>{{ portal_tagline }} that mimics a government-style portal while staying privately operated and professional.</p>
-  </div>
-  <div class="hero-glass">
-    <div class="hero-glass-head">
-      <span class="hero-label">Live issue reporting</span>
-      <p>Submit civic problems directly with live GPS coordinates, photo evidence, and fast routing.</p>
+    <div class="hero-eyebrow">⚡ SMARTCIVIC AI X — DIGITAL GOVERNANCE OS v4.0</div>
+    <h1 class="hero-title">
+      <span id="hero-title-main" class="gradient-text">SmartCivic AI X</span>
+    </h1>
+    <div class="hero-sub" id="hero-title-sub">The Operating System for Future Cities</div>
+    <p class="hero-tagline" id="hero-tagline" style="font-family:var(--mono);font-size:0.9rem;color:var(--primary);letter-spacing:0.08em;margin-bottom:12px;">
+      Predict. &nbsp;Prevent. &nbsp;Resolve. &nbsp;Transform.
+    </p>
+    <p class="hero-desc" id="hero-desc">
+      Autonomous AI-powered Digital Governance managing cities, municipalities, states and nations through real-time intelligence, GIS, Digital Twin Technology, IoT and Predictive Analytics.
+    </p>
+
+    <div class="hero-actions">
+      <a class="primary-button" href="#report-section" id="btn-report">⚡ Report Issue</a>
+      <a class="secondary-button" href="#console-main" id="btn-explore" onclick="document.querySelector('[data-tab=map]').click()">🌐 Explore Smart City</a>
+      <a class="ghost-button" href="{{ url_for('login') }}" id="btn-command">🚀 Launch Command Center</a>
     </div>
-    <div class="search-card">
-      <div class="search-input">
-        <span class="search-icon">🔍</span>
-        <input type="text" placeholder="Search services or report types" aria-label="Search" />
+
+    <!-- Live Stats Odometers -->
+    <div class="stats-grid hero-stats" style="margin-top:8px;">
+      <div class="stat-card">
+        <strong id="stat-reported"   data-target="{{ landing_stats.issues_reported }}">0</strong>
+        <span>Issues Reported</span>
       </div>
-      <div class="search-actions">
-        <select aria-label="Search category">
-          <option>All Categories</option>
-          <option>Road Works</option>
-          <option>Waste Management</option>
-          <option>Drainage</option>
-          <option>Water Services</option>
-          <option>Lighting</option>
-        </select>
-        <button type="button" class="primary-button">Search</button>
+      <div class="stat-card">
+        <strong id="stat-resolved"   data-target="{{ landing_stats.issues_resolved }}">0</strong>
+        <span>Resolved</span>
       </div>
+      <div class="stat-card">
+        <strong id="stat-health"     data-target="{{ landing_stats.city_health }}">0</strong>
+        <span>City Health %</span>
+      </div>
+      <div class="stat-card">
+        <strong id="stat-sensors"    data-target="{{ landing_stats.sensors_online }}">0</strong>
+        <span>IoT Sensors</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD Telemetry Panel -->
+  <div class="hero-hud">
+    <div class="hud-header">
+      <div class="hud-title">🛰️ CIVIC ENGINE v4.0</div>
+      <div class="hud-status">● OPERATIONAL</div>
+    </div>
+
+    <div class="hud-metrics">
+      <div class="hud-metric">
+        <strong>94.8%</strong>
+        <span>AI Detection Accuracy</span>
+      </div>
+      <div class="hud-metric">
+        <strong style="color:var(--warning);">1.2s</strong>
+        <span>Avg Route Time</span>
+      </div>
+      <div class="hud-metric">
+        <strong style="color:var(--success);">{{ landing_stats.sensors_online }}/{{ landing_stats.sensors_online + 1 }}</strong>
+        <span>IoT Nodes Online</span>
+      </div>
+      <div class="hud-metric">
+        <strong style="color:var(--purple);">{{ landing_stats.drones_active }}</strong>
+        <span>Drones Active</span>
+      </div>
+    </div>
+
+    <div class="hud-chart">
+      <div class="chart-bar" style="height:40%"></div>
+      <div class="chart-bar" style="height:75%"></div>
+      <div class="chart-bar" style="height:55%"></div>
+      <div class="chart-bar" style="height:88%"></div>
+      <div class="chart-bar" style="height:62%"></div>
+      <div class="chart-bar" style="height:94%"></div>
+      <div class="chart-bar" style="height:48%"></div>
+      <div class="chart-bar" style="height:80%"></div>
+    </div>
+
+    <div class="hud-log">
+      <div class="hud-log-row">Satellite mesh synchronization: ACTIVE</div>
+      <div class="hud-log-row">Blockchain consensus: 12/12 nodes online</div>
+      <div class="hud-log-row">Drone patrol network: STANDBY</div>
+      <div class="hud-log-row">AI Vision Engine (YOLOv11): READY</div>
     </div>
   </div>
 </section>
 
-<div class="portal-grid">
-  <section id="report-section" class="panel report-panel">
-    <div class="panel-heading">
-      <div>
-        <h2>Report a civic issue</h2>
-        <p>Submit your issue directly through the portal without logging in. Live GPS coordinates are captured automatically.</p>
+<!-- Feature Strip -->
+<section class="feature-strip" style="margin-bottom:28px;">
+  <div class="feature-card">
+    <span class="feat-icon">🧠</span>
+    <strong>AI City Brain</strong>
+    <p>YOLOv11-based issue classification with 94.8% accuracy. Predicts failures before they happen.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feat-icon">🌍</span>
+    <strong>GIS Intelligence</strong>
+    <p>Live Leaflet maps with heat layers, flood zones, IoT sensors and real-time drone tracking.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feat-icon">🏙️</span>
+    <strong>Digital Twin City</strong>
+    <p>Interactive Three.js 3D city with asset health scoring, maintenance history and risk prediction.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feat-icon">🔗</span>
+    <strong>Blockchain Audit</strong>
+    <p>SHA-256 tamper-proof ledger with 12-node consensus for every complaint state change.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feat-icon">🛸</span>
+    <strong>Drone Intelligence</strong>
+    <p>Autonomous drone fleet for road inspection, flood mapping and disaster assessment.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feat-icon">🏆</span>
+    <strong>Civic Rewards</strong>
+    <p>Earn points, badges and certificates for verified infrastructure anomaly reports.</p>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════
+     MASTER CONSOLE — TABBED INTERFACE
+══════════════════════════════════════════════════════════ -->
+<div class="console-tabs" id="console-main">
+  <div class="tab-nav">
+    <button class="tab-btn active" data-tab="map">🗺️ Live City Map</button>
+    <button class="tab-btn" data-tab="twin">🏙️ Digital Twin</button>
+    <button class="tab-btn" data-tab="predict">🔮 AI Predictions</button>
+    <button class="tab-btn" data-tab="emergency">🚨 War Room</button>
+    <button class="tab-btn" data-tab="iot">📡 IoT Sensors</button>
+    <button class="tab-btn" data-tab="blockchain">🔗 Blockchain</button>
+    <button class="tab-btn" data-tab="analytics">📊 Analytics</button>
+    <button class="tab-btn" data-tab="citygpt">🤖 CityGPT</button>
+  </div>
+
+  <!-- TAB: Live GIS Map -->
+  <div id="tab-map" class="tab-panel active">
+    <div class="panel panel-glow">
+      <div class="panel-heading" style="display:flex;justify-content:space-between;align-items:flex-end;">
+        <div>
+          <h2>Live Digital Twin City Map</h2>
+          <p>Geospatial visualization — complaints, IoT sensors, drone sweeps, flood zones</p>
+        </div>
+        <span class="brand-tag" style="margin-bottom:4px;">Delhi Command Zone</span>
       </div>
-      <span class="status-pill status-received">Live reporting</span>
+      <div class="map-deck">
+        <div class="map-container-wrapper">
+          <div id="leaflet-map"></div>
+          <!-- GIS Telemetry Overlay -->
+          <div class="map-overlay-panel">
+            <h4>GIS Live Feeds</h4>
+            <div class="map-telemetry">
+              <div class="t-row"><span>Camera Feed</span><span>Online</span></div>
+              <div class="t-row"><span>Drones Airborne</span><span>2 Active</span></div>
+              <div class="t-row"><span>Sat Layer</span><span>Sentinel-2</span></div>
+              <div class="t-row"><span>Latitude</span><span id="map-lat">28.6139</span></div>
+              <div class="t-row"><span>Longitude</span><span id="map-lng">77.2090</span></div>
+            </div>
+          </div>
+          <!-- Layer Controls -->
+          <div class="map-layer-controls">
+            <button class="map-layer-btn active" data-layer="complaints">Complaints</button>
+            <button class="map-layer-btn" data-layer="heat">Heat Map</button>
+            <button class="map-layer-btn" data-layer="flood">Flood Risk</button>
+            <button class="map-layer-btn active" data-layer="drones">Drones</button>
+          </div>
+        </div>
+        <!-- IoT Side Panel -->
+        <div class="map-side-panel">
+          <div class="panel" style="padding:16px;margin-bottom:0;">
+            <h3 style="font-size:1rem;font-weight:700;color:var(--primary);margin-bottom:12px;">📡 Smart City IoT Sensors</h3>
+            <p style="font-size:0.75rem;color:var(--text-dim);margin-bottom:12px;">Click sensors to toggle maintenance mode</p>
+            <div class="sensor-log-box" id="sensor-feed">
+              <div class="empty-state">Connecting to IoT grid…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: 3D Digital Twin -->
+  <div id="tab-twin" class="tab-panel">
+    <div class="panel panel-glow">
+      <div class="panel-heading">
+        <h2>3D Digital Twin City</h2>
+        <p>Click and drag to rotate · Click assets for diagnostics · Real-time health scoring</p>
+      </div>
+      <div class="twin-section">
+        <canvas id="twin-canvas"></canvas>
+        <div class="twin-overlay">
+          <h4>Asset Diagnostics</h4>
+          <div id="twin-asset-info">
+            <p style="font-size:0.8rem;color:var(--text-dim);">Click any building or infrastructure asset to view diagnostics.</p>
+          </div>
+          <div class="twin-controls" style="margin-top:14px;">
+            <button class="secondary-button btn-xs" onclick="initTwinCity()">🔄 Reset View</button>
+          </div>
+        </div>
+      </div>
+      <!-- City Assets Grid -->
+      <div style="margin-top:20px;">
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:14px;color:var(--text-dim);">City Infrastructure Assets</h3>
+        <div class="asset-grid" id="city-assets-grid">
+          <div class="empty-state">Loading assets…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: AI Predictions -->
+  <div id="tab-predict" class="tab-panel">
+    <div class="panel panel-glow">
+      <div class="panel-heading">
+        <h2 style="color:var(--primary);">🔮 Predictive Governance Engine</h2>
+        <p>AI forecast models for infrastructure failure risks · Confidence scores · Impact analysis</p>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">
+        <div>
+          <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--warning);margin-bottom:12px;font-family:var(--mono);">⚡ 7-Day Forecast</div>
+          <div class="predictive-grid" id="predict-d7">
+            <div class="empty-state">Loading predictions…</div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--warning);margin-bottom:12px;font-family:var(--mono);">📅 30-Day Forecast</div>
+          <div class="predictive-grid" id="predict-d30">
+            <div class="empty-state">Loading predictions…</div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--danger);margin-bottom:12px;font-family:var(--mono);">🗓️ 90-Day / 1-Year</div>
+          <div class="predictive-grid" id="predict-d90">
+            <div class="empty-state">Loading predictions…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Emergency War Room -->
+  <div id="tab-emergency" class="tab-panel">
+    <div class="panel panel-danger">
+      <div class="panel-heading" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <h2 style="color:var(--danger);">🚨 Emergency War Room</h2>
+          <p>Live incident dashboard · Dispatch teams · Real-time coordination · AI risk forecasting</p>
+        </div>
+        <span class="pill pill-critical" style="font-size:0.8rem;padding:6px 14px;">LIVE</span>
+      </div>
+      <div class="emergency-grid" id="emergency-grid">
+        <div class="empty-state">Loading active incidents…</div>
+      </div>
+      <!-- Drone Status -->
+      <div style="margin-top:20px;">
+        <h3 style="font-size:0.9rem;font-weight:700;color:var(--text-dim);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.06em;">🛸 Drone Fleet Status</h3>
+        <div style="display:flex;flex-direction:column;gap:8px;" id="drone-panel">
+          <div class="empty-state">Loading drone telemetry…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: IoT Monitor -->
+  <div id="tab-iot" class="tab-panel">
+    <div class="panel panel-glow">
+      <div class="panel-heading">
+        <h2>📡 Smart City IoT Monitor</h2>
+        <p>Real-time sensor telemetry — Garbage, Air Quality, Water Flow, Street Lights, Traffic</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;" id="iot-full-grid">
+        <div class="empty-state">Loading sensor network…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Blockchain -->
+  <div id="tab-blockchain" class="tab-panel">
+    <div class="panel panel-glow">
+      <div class="panel-heading" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <h2>🔗 Blockchain Audit Ledger</h2>
+          <p>Tamper-proof SHA-256 state hashes · 12-node consensus · Immutable civic records</p>
+        </div>
+        <span class="pill pill-resolved">Secured</span>
+      </div>
+      <div class="blockchain-explorer" id="blockchain-feed">
+        <div class="empty-state">Loading blockchain blocks…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: Analytics -->
+  <div id="tab-analytics" class="tab-panel">
+    <div class="panel panel-glow">
+      <div class="panel-heading">
+        <h2>📊 City Analytics Dashboard</h2>
+        <p>Department performance · Incident trends · SLA compliance · Resolution rates</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;">
+        <div class="stat-card"><strong id="admin-stat-total">0</strong><span>Total Logs</span></div>
+        <div class="stat-card"><strong id="admin-stat-received" style="color:var(--accent);">0</strong><span>New Intake</span></div>
+        <div class="stat-card"><strong id="admin-stat-progress" style="color:var(--warning);">0</strong><span>In Progress</span></div>
+        <div class="stat-card"><strong id="admin-stat-resolved" style="color:var(--success);">0</strong><span>Resolved</span></div>
+      </div>
+      <div class="chart-card-wrapper">
+        <canvas id="hostChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: CityGPT -->
+  <div id="tab-citygpt" class="tab-panel">
+    <div class="panel panel-glow">
+      <div class="panel-heading" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <h2 style="color:var(--primary);">🤖 CityGPT — AI Governance Assistant</h2>
+          <p>Ask about complaints, city health, budget allocations, infrastructure predictions, and SLA performance</p>
+        </div>
+        <span class="pill pill-resolved">Online</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div class="chat-hud">
+            <div class="chat-hud-header">
+              <strong>🤖 CityGPT Intelligence Engine</strong>
+              <span>● Connected</span>
+            </div>
+            <div class="chat-body" id="chat-stream">
+              <div class="chat-bubble bot">CityGPT online. Ask me about complaints, sensor readings, AI predictions, budget allocations, drone status, or city health scores. I speak 8 languages.</div>
+            </div>
+            <div class="chat-input-row">
+              <input id="chat-input" type="text" placeholder="Ask CityGPT anything about your city…" />
+              <button id="chat-send-btn" class="primary-button btn-sm">Send</button>
+            </div>
+          </div>
+          <!-- Quick Prompts -->
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+            {% for prompt in ["City health score", "Active emergencies", "Budget analysis", "Drone status", "Sensor alerts", "Road predictions"] %}
+            <button class="secondary-button btn-xs" onclick="document.getElementById('chat-input').value='{{prompt}}';document.getElementById('chat-send-btn').click()">{{prompt}}</button>
+            {% endfor %}
+          </div>
+        </div>
+        <!-- Budget AI Panel -->
+        <div>
+          <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:12px;color:var(--text-dim);">AI Budget Recommendations</h3>
+          <button class="primary-button btn-sm" onclick="runBudgetAnalysis()" style="margin-bottom:14px;">🧠 Run Budget Analysis</button>
+          <div id="budget-output" style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;min-height:200px;">
+            <div class="empty-state">Click "Run Budget Analysis" to generate AI recommendations.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     REPORT + FEED SECTION
+══════════════════════════════════════════════════════════ -->
+<div class="portal-grid" id="report-section">
+  <!-- Report Form -->
+  <section class="panel panel-glow">
+    <div class="panel-heading">
+      <h2>⚡ Report a Public Issue</h2>
+      <p>AI analyzes your description instantly — assigns priority, severity, department and risk score automatically.</p>
     </div>
 
     <form id="complaint-form" method="post" action="{{ url_for('submit_complaint') }}" enctype="multipart/form-data" class="report-form">
-      <label for="reporter_name">Your name</label>
-      <input id="reporter_name" name="reporter_name" placeholder="Name (optional)" />
-
-      <label for="description">Problem Description</label>
-      <textarea id="description" name="description" placeholder="Describe the issue clearly" rows="5"></textarea>
-
-      <label for="issue_type">Issue Type</label>
-      <select id="issue_type" name="issue_type">
-        <option value="">Let AI classify automatically</option>
-        <option value="Road Works">Road Works</option>
-        <option value="Waste Management">Waste Management</option>
-        <option value="Drainage">Drainage</option>
-        <option value="Water Services">Water Services</option>
-        <option value="Lighting">Lighting</option>
-      </select>
-
-      <label>Suggested problem templates</label>
-      <div class="template-grid" id="template-grid">
-        {% for item in issue_suggestions %}
-          <button type="button" class="template-card" data-type="{{ item.type }}" data-description="{{ item.description }}">
-            <img src="{{ url_for('static', filename=item.image) }}" alt="{{ item.title }}" />
-            <div class="template-body">
-              <strong>{{ item.title }}</strong>
-              <p>{{ item.description }}</p>
-            </div>
-          </button>
-        {% endfor %}
+      <div class="form-row">
+        <div class="form-group">
+          <label for="reporter_name">Your Name (Optional)</label>
+          <input id="reporter_name" name="reporter_name" placeholder="Leave blank to report anonymously" />
+        </div>
+        <div class="form-group">
+          <label for="issue_type">Issue Category</label>
+          <select id="issue_type" name="issue_type">
+            <option value="">🧠 Let AI classify automatically</option>
+            {% for s in issue_suggestions %}
+            <option value="{{ s.type }}">{{ s.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
       </div>
 
-      <label for="photo">Upload a photo</label>
-      <input type="file" id="photo" name="photo" accept="image/*" />
-      <div id="photo-preview" class="preview"></div>
-
-      <div class="location-grid">
-        <div>
-          <label>Live coordinates</label>
-          <div class="location-row">
-            <button id="capture-location" type="button">Capture Location</button>
-            <span id="location-message">Click to capture live GPS coordinates</span>
+      <!-- Description + Voice -->
+      <div class="form-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <label for="description">Detailed Description</label>
+          <div class="voice-area">
+            <span class="voice-status" id="voice-status">Click mic to speak</span>
+            <button id="voice-mic-btn" type="button" class="voice-mic-btn" title="Voice report">🎤</button>
           </div>
         </div>
-        <div class="location-xy">
-          <div><strong>Latitude</strong> <span id="coordinate-lat">—</span></div>
-          <div><strong>Longitude</strong> <span id="coordinate-lng">—</span></div>
+        <textarea id="description" name="description" rows="4" placeholder="Describe the issue clearly (e.g. 'Large pothole near Block C causing accidents…')" required></textarea>
+      </div>
+
+      <!-- AI Live Analysis Card -->
+      <div class="ai-card" id="ai-feedback-box" style="display:none;">
+        <div class="ai-card-header">
+          <strong>🧠 Live AI Engine Analysis</strong>
+          <span>Active · YOLOv11</span>
+        </div>
+        <div class="ai-metrics">
+          <div class="ai-metric">
+            <label>Category</label>
+            <strong id="ai-class">—</strong>
+          </div>
+          <div class="ai-metric">
+            <label>Confidence</label>
+            <strong id="ai-conf">—</strong>
+          </div>
+          <div class="ai-metric">
+            <label>Severity</label>
+            <strong id="ai-sev">—</strong>
+          </div>
+          <div class="ai-metric">
+            <label>Priority</label>
+            <strong id="ai-priority">—</strong>
+          </div>
+          <div class="ai-metric">
+            <label>Risk Score</label>
+            <strong id="ai-risk">—</strong>
+          </div>
+          <div class="ai-metric">
+            <label>Est. ETA</label>
+            <strong id="ai-eta">—</strong>
+          </div>
+        </div>
+        <div id="ai-duplicate-alert" style="font-size:0.78rem;color:var(--text-dim);padding-top:8px;border-top:1px solid var(--border);">
+          AI duplicate check: awaiting location…
         </div>
       </div>
 
-      <input type="hidden" id="latitude" name="latitude" />
+      <!-- Quick Templates -->
+      <div class="form-group">
+        <label>Quick Issue Templates</label>
+        <div class="template-grid">
+          {% for item in issue_suggestions %}
+          <button type="button" class="template-card" data-type="{{ item.type }}" data-description="{{ item.description }}">
+            <span class="t-icon">{% if item.icon == 'road' %}🛣️{% elif item.icon == 'trash' %}🗑️{% elif item.icon == 'drain' %}🌊{% elif item.icon == 'water' %}💧{% elif item.icon == 'light' %}💡{% elif item.icon == 'traffic' %}🚦{% elif item.icon == 'env' %}☣️{% else %}🌳{% endif %}</span>
+            <strong>{{ item.title }}</strong>
+            <p>{{ item.description[:50] }}…</p>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Photo Upload -->
+      <div class="form-group">
+        <label for="photo">Upload Evidence (Photo/Video)</label>
+        <input type="file" id="photo" name="photo" accept="image/*,video/*" />
+        <div id="photo-preview" class="preview"></div>
+      </div>
+
+      <!-- GPS Location -->
+      <div class="form-group">
+        <label>Geospatial Location</label>
+        <div class="location-row">
+          <button id="capture-location" class="secondary-button btn-sm" type="button">📍 Capture GPS</button>
+          <span id="location-message" style="font-size:0.8rem;color:var(--text-dim);">Or double-click on the city map above</span>
+        </div>
+        <div class="location-xy" style="margin-top:8px;">
+          <div><strong>Lat:</strong> <span id="coordinate-lat">—</span></div>
+          <div><strong>Lng:</strong> <span id="coordinate-lng">—</span></div>
+        </div>
+      </div>
+      <input type="hidden" id="latitude"  name="latitude" />
       <input type="hidden" id="longitude" name="longitude" />
-      <button type="submit" class="primary-button">Submit complaint</button>
+
+      <button type="submit" class="primary-button" style="justify-content:center;padding:14px;font-size:1rem;">
+        ⚡ Submit Verified Report
+      </button>
     </form>
   </section>
 
+  <!-- Feed Side Panel -->
+  <div class="feed-panel" id="feed-section">
+    <!-- CityGPT Chat Mini -->
+    <div class="chat-hud">
+      <div class="chat-hud-header">
+        <strong>🤖 CityGPT Assistant</strong>
+        <span>● Online</span>
+      </div>
+      <div class="chat-body" id="chat-stream" style="height:200px;">
+        <div class="chat-bubble bot">Welcome, Citizen. Ask me to check complaint status, classify issues, or explain rewards points.</div>
+      </div>
+      <div class="chat-input-row">
+        <input id="chat-input" type="text" placeholder="Ask CityGPT…" />
+        <button id="chat-send-btn" class="primary-button btn-sm">▶</button>
+      </div>
+    </div>
+
+    <!-- Civic Announcements -->
+    <section class="panel" style="padding:18px;margin-bottom:0;">
+      <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:12px;color:var(--primary);">📢 Civic Announcements</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="announce-card announce-warning">
+          <strong>Drainage Maintenance:</strong> Old Delhi bypass closed for storm-sewer inspection. (SLA #4202)
+        </div>
+        <div class="announce-card announce-success">
+          <strong>Garbage Drive:</strong> Sector 4 cleanliness drive resolved 15 overflow tickets.
+        </div>
+      </div>
+    </section>
+
+    <!-- Civic Heroes Leaderboard -->
+    <section class="panel" style="padding:18px;margin-bottom:0;">
+      <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:12px;color:var(--primary);">🏆 Civic Heroes</h3>
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <div class="lb-item">
+          <div class="lb-rank gold">🥇</div>
+          <div class="lb-info"><div class="lb-name">Arjun_CP</div><div class="lb-badge">Platinum Civic Hero · 89 reports</div></div>
+          <div class="lb-pts">2,450</div>
+        </div>
+        <div class="lb-item">
+          <div class="lb-rank silver">🥈</div>
+          <div class="lb-info"><div class="lb-name">Priya_Delhi</div><div class="lb-badge">Gold Reporter · 67 reports</div></div>
+          <div class="lb-pts">1,980</div>
+        </div>
+        <div class="lb-item">
+          <div class="lb-rank bronze">🥉</div>
+          <div class="lb-info"><div class="lb-name">Rahul_V</div><div class="lb-badge">Gold Reporter · 54 reports</div></div>
+          <div class="lb-pts">1,650</div>
+        </div>
+        <div class="lb-item">
+          <div class="lb-rank">4</div>
+          <div class="lb-info"><div class="lb-name">Sneha_M</div><div class="lb-badge">Silver Badge · 41 reports</div></div>
+          <div class="lb-pts">1,320</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Reports Feed -->
+    <section class="panel" style="padding:18px;flex:1;margin-bottom:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-size:0.95rem;font-weight:700;">Recent Reports Feed</h3>
+        <span style="font-size:0.75rem;color:var(--text-dim);">Click ▲ to upvote</span>
+      </div>
+      <div class="feed" id="complaint-feed">
+        <div class="empty-state">Loading reports…</div>
+      </div>
+    </section>
+  </div>
 </div>
 
-<section id="feed-section" class="panel feed-panel">
-  <div class="panel-heading">
-    <div>
-      <h2>Recent public reports</h2>
-      <p>Live portal feed of the latest complaints and routing status.</p>
-    </div>
-    <a class="secondary-button" href="{{ url_for('login') }}">Login for dashboard</a>
-  </div>
-  <div id="complaint-feed" class="feed"></div>
-</section>
+<script>
+// Load City Assets into twin tab
+function loadCityAssets() {
+  fetch('/api/city-assets').then(r => r.json()).then(data => {
+    const grid = document.getElementById('city-assets-grid');
+    if (!grid) return;
+    const assets = data.assets || [];
+    grid.innerHTML = assets.map(a => {
+      const h = a.health_score;
+      const hc = h >= 75 ? 'var(--success)' : h >= 50 ? 'var(--warning)' : 'var(--danger)';
+      return `
+        <div class="asset-card">
+          <div class="asset-type">${a.type}</div>
+          <div class="asset-name">${a.name}</div>
+          <div class="asset-health" style="color:${hc};">${h}%</div>
+          <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:8px;">Health Score</div>
+          <div style="height:4px;background:var(--surface);border-radius:3px;overflow:hidden;">
+            <div style="width:${h}%;height:100%;background:${hc};border-radius:3px;"></div>
+          </div>
+          <div style="margin-top:8px;font-size:0.72rem;color:var(--text-dim);">
+            <span>Risk: <strong style="color:${h < 50 ? 'var(--danger)' : 'var(--text-dim)'};">${a.risk}</strong></span>
+            <span style="margin-left:8px;">Due: ${a.maintenance_due}</span>
+          </div>
+        </div>`;
+    }).join('');
+  }).catch(() => {});
+}
+
+// Load full IoT grid
+function loadFullIoT() {
+  fetch('/api/iot').then(r => r.json()).then(data => {
+    const grid = document.getElementById('iot-full-grid');
+    if (!grid) return;
+    grid.innerHTML = (data.sensors || []).map(s => {
+      const cls = s.status === 'Critical' ? 'danger' : s.status === 'Warning' ? 'warning' : 'success';
+      return `
+        <div class="panel" style="padding:16px;margin-bottom:0;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+            <div>
+              <div style="font-family:var(--mono);font-size:0.8rem;font-weight:700;">${s.id}</div>
+              <div style="font-size:0.75rem;color:var(--text-dim);">${s.type}</div>
+            </div>
+            <span class="pill pill-${s.status === 'Critical' ? 'critical' : s.status === 'Normal' ? 'resolved' : 'in-progress'}">${s.status}</span>
+          </div>
+          <div style="font-family:var(--mono);font-size:1.4rem;font-weight:600;color:var(--${cls});">${s.level}${s.unit || ''}</div>
+          <div style="font-size:0.72rem;color:var(--text-dim);margin-top:4px;">Health: ${s.health}</div>
+          <button class="secondary-button btn-xs" style="margin-top:10px;width:100%;" onclick="toggleSensor('${s.id}', this.closest('.panel'))">Toggle Maintenance</button>
+        </div>`;
+    }).join('');
+  }).catch(() => {});
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Activate map tab by default
+  loadPredictiveEngine();
+  
+  // Override tab-btn click to load additional content
+  document.querySelectorAll('[data-tab="twin"]').forEach(b => b.addEventListener('click', () => { setTimeout(loadCityAssets, 200); }));
+  document.querySelectorAll('[data-tab="iot"]').forEach(b => b.addEventListener('click', loadFullIoT));
+});
+</script>
+
 {% endblock %}

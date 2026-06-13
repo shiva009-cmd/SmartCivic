@@ -1,71 +1,249 @@
 {% extends 'base.html' %}
-
-{% block title %}Host Dashboard - Smart Civic{% endblock %}
-
+{% block title %}National Admin Command Center — SmartCivic AI X{% endblock %}
 {% block content %}
-<div class="dashboard-grid host-dashboard">
-  <section class="panel hero-panel">
-    <span class="brand-badge">{{ app_name }}</span>
-    <h1>Host Administration</h1>
-    <p>Monitor complaint flow and department performance for the {{ summary.region }} region.</p>
-  </section>
 
-  <section class="panel stats-panel">
-    <h2>{{ summary.region }} Overview</h2>
-    <div class="stats-grid">
-      <div class="stat-card"><strong>{{ summary.total }}</strong><span>Total regional complaints</span></div>
-      {% for status, count in summary.by_status.items() %}
-        <div class="stat-card"><strong>{{ count }}</strong><span>{{ status }}</span></div>
-      {% endfor %}
-    </div>
-  </section>
-
-  <section class="panel table-panel">
-    <h2>Department Breakdown</h2>
-    <div class="breakdown-grid">
-      {% for department, count in summary.by_department.items() %}
-        {% if count > 0 %}
-          <div class="breakdown-card">
-            <strong>{{ count }}</strong>
-            <span>{{ department }}</span>
-          </div>
-        {% endif %}
-      {% endfor %}
-    </div>
-  </section>
-
-  <section class="panel table-panel">
-    <h2>Regional Complaints</h2>
-    {% if complaints %}
-      <div class="table-scroll">
-        <table class="dashboard-table">
-          <thead>
-            <tr>
-              <th>Ref</th>
-              <th>Issue</th>
-              <th>Department</th>
-              <th>Status</th>
-              <th>Citizen</th>
-              <th>Submitted</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for complaint in complaints %}
-              <tr>
-                <td>{{ complaint.id[:8] }}</td>
-                <td>{{ complaint.issue_type }}</td>
-                <td>{{ complaint.department }}</td>
-                <td><span class="status-pill status-{{ complaint.status|lower|replace(' ', '-') }}">{{ complaint.status }}</span></td>
-                <td>{{ complaint.reported_name }}</td>
-                <td>{{ complaint.submitted_at[:16].replace('T', ' ') }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+<div class="dashboard-grid">
+  <!-- Mission Control Header -->
+  <section class="panel panel-glow" style="background:radial-gradient(ellipse at 0% 0%,rgba(0,229,255,0.1) 0%,transparent 60%);">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;">
+      <div>
+        <div class="super-badge">🔒 NATIONAL COMMAND — ROOT ACCESS</div>
+        <h1 style="font-family:'Outfit',sans-serif;font-size:2.2rem;font-weight:900;margin-top:8px;">ADMIN COMMAND CENTER</h1>
+        <p style="color:var(--text-dim);font-size:0.95rem;">National-level oversight · Predictive governance · IoT telemetry · Blockchain audit</p>
       </div>
+      <div class="location-xy" style="flex-direction:column;gap:8px;">
+        <div><strong style="color:var(--text-dim);">Consensus Nodes</strong> <span style="color:var(--success);">12/12 Online</span></div>
+        <div><strong style="color:var(--text-dim);">Active Emergencies</strong> <span style="color:var(--danger);">{{ summary.emergencies }}</span></div>
+        <div><strong style="color:var(--text-dim);">IoT Sensors Online</strong> <span style="color:var(--primary);">{{ summary.sensors_online }}</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- National KPIs -->
+  <section class="panel" style="padding:24px;">
+    <h2 style="font-size:0.85rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-dim);margin-bottom:16px;font-family:var(--mono);">OPERATIONAL METRICS</h2>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <strong id="admin-stat-total">{{ summary.total }}</strong>
+        <span>Total Incidents</span>
+      </div>
+      <div class="stat-card">
+        <strong id="admin-stat-received" style="color:var(--accent);">{{ summary.by_status.get('Received',0) }}</strong>
+        <span>New Intake</span>
+      </div>
+      <div class="stat-card">
+        <strong id="admin-stat-progress" style="color:var(--warning);">{{ summary.by_status.get('In Progress',0) + summary.by_status.get('Assigned',0) }}</strong>
+        <span>In Progress</span>
+      </div>
+      <div class="stat-card">
+        <strong id="admin-stat-resolved" style="color:var(--success);">{{ summary.resolved }}</strong>
+        <span>Resolved</span>
+      </div>
+      <div class="stat-card">
+        <strong style="color:var(--danger);">{{ summary.critical }}</strong>
+        <span>Critical Pending</span>
+      </div>
+      <div class="stat-card">
+        <strong style="color:var(--purple);">{{ summary.sensors_online }}</strong>
+        <span>IoT Online</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mission Control Decks -->
+  <div class="hud-grid">
+    <!-- Left Column -->
+    <div class="hud-panel">
+
+      <!-- Chart -->
+      <section class="panel">
+        <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:16px;">📊 Department Resolution Performance</h2>
+        <div class="chart-card-wrapper">
+          <canvas id="hostChart"></canvas>
+        </div>
+      </section>
+
+      <!-- Department Load -->
+      <section class="panel">
+        <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:16px;">🏢 Department Incident Load</h2>
+        <div class="breakdown-grid">
+          {% for department, count in summary.by_department.items() %}
+          <div class="stat-card" style="padding:14px;">
+            <strong style="font-size:1.5rem;color:var(--primary);">{{ count }}</strong>
+            <span style="font-size:0.68rem;">{{ department.replace(' Department','') }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Blockchain Explorer -->
+      <section class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <div>
+            <h2 style="font-size:1.1rem;font-weight:700;">🔗 Blockchain Audit Trails</h2>
+            <p style="font-size:0.8rem;color:var(--text-dim);">Decentralized tamper-proof civic records</p>
+          </div>
+          <span class="pill pill-resolved">Secured</span>
+        </div>
+        <div class="blockchain-explorer" id="blockchain-feed">
+          <div class="empty-state">Loading blockchain blocks…</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column -->
+    <div class="hud-panel">
+
+      <!-- Emergencies -->
+      <section class="panel panel-danger">
+        <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:16px;color:var(--danger);">🚨 Active Emergency Incidents</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;" id="emergency-grid">
+          {% for e in emergencies %}
+          <div class="emergency-card {{ 'high' if e.severity == 'High' else '' }}">
+            <div class="emg-header">
+              <span class="emg-title">{{ e.title }}</span>
+              <span class="pill pill-{{ 'critical' if e.severity == 'Critical' else 'high' }}">{{ e.severity }}</span>
+            </div>
+            <p class="emg-desc">{{ e.description[:100] }}…</p>
+            <div class="emg-location">📍 {{ e.location }}</div>
+            <div class="emg-teams" style="margin-top:6px;">
+              {% for t in e.teams %}
+              <span class="team-tag">{{ t }}</span>
+              {% endfor %}
+              {% if not e.teams %}<span style="font-size:0.72rem;color:var(--text-dim);">No teams assigned</span>{% endif %}
+            </div>
+            <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+              <form method="post" action="/api/emergencies/dispatch/{{ e.id }}">
+                <input type="hidden" name="team" value="Rapid Response Squad A">
+                <button type="submit" class="btn btn-danger btn-xs">🚨 Dispatch</button>
+              </form>
+              <span style="font-size:0.7rem;color:{{ 'var(--success)' if e.dispatch_status == 'Dispatched' else 'var(--warning)' }};">
+                {{ '✅ Dispatched' if e.dispatch_status == 'Dispatched' else '⏳ Pending' }}
+              </span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Predictive Governance -->
+      <section class="panel">
+        <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:4px;color:var(--primary);">🔮 Predictive Governance AI</h2>
+        <p style="font-size:0.78rem;color:var(--text-dim);margin-bottom:16px;">AI forecast models for infrastructure failure risks</p>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div>
+            <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:var(--text-dim);font-family:var(--mono);margin-bottom:8px;">7-Day Forecast</div>
+            <div class="predictive-grid" id="predict-d7"><div class="empty-state">Loading…</div></div>
+          </div>
+          <div>
+            <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:var(--text-dim);font-family:var(--mono);margin-bottom:8px;">30-Day Forecast</div>
+            <div class="predictive-grid" id="predict-d30"><div class="empty-state">Loading…</div></div>
+          </div>
+          <div>
+            <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:var(--text-dim);font-family:var(--mono);margin-bottom:8px;">90-Day / 1-Year</div>
+            <div class="predictive-grid" id="predict-d90"><div class="empty-state">Loading…</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- IoT Monitor -->
+      <section class="panel">
+        <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:4px;">📡 Smart City IoT Monitor</h2>
+        <p style="font-size:0.78rem;color:var(--text-dim);margin-bottom:14px;">Real-time sensor grid · Click to toggle maintenance</p>
+        <div class="sensor-log-box" id="admin-sensor-feed" style="max-height:260px;">
+          <div class="empty-state">Loading sensors…</div>
+        </div>
+      </section>
+
+      <!-- CityGPT Quick Panel -->
+      <section class="panel">
+        <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:14px;color:var(--primary);">🤖 CityGPT Intelligence</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <button class="secondary-button btn-xs" onclick="runBudgetAnalysis()">💰 Budget Analysis</button>
+          <button class="secondary-button btn-xs" onclick="generateReport()">📄 Generate Report</button>
+        </div>
+        <div id="budget-output" style="font-size:0.8rem;color:var(--text-dim);min-height:60px;">
+          Click a CityGPT action above.
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- National Registry Table -->
+  <section class="panel">
+    <h2 style="font-size:1.2rem;font-weight:700;margin-bottom:16px;">🗄️ National Incident Registry</h2>
+    {% if complaints %}
+    <div class="table-scroll">
+      <table class="dashboard-table">
+        <thead>
+          <tr>
+            <th>Ref ID</th>
+            <th>Category</th>
+            <th>Region</th>
+            <th>Reporter</th>
+            <th>Votes</th>
+            <th>AI Priority</th>
+            <th>Status</th>
+            <th>Blockchain</th>
+            <th>Timestamp</th>
+            <th>Update</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in complaints | sort(attribute='priority_score', reverse=True) %}
+          <tr>
+            <td style="font-family:var(--mono);color:var(--primary);font-size:0.78rem;">{{ c.id[:8] }}</td>
+            <td><strong>{{ c.issue_type }}</strong></td>
+            <td style="font-size:0.8rem;">{{ c.region }}</td>
+            <td style="font-size:0.8rem;color:var(--text-dim);">{{ c.reported_name }}</td>
+            <td style="font-family:var(--mono);color:var(--accent);">{{ c.votes }}</td>
+            <td><span class="ref-severity-badge" data-severity="{{ c.severity|lower }}">{{ c.priority_level }} ({{ c.priority_score }})</span></td>
+            <td><span class="status-pill status-{{ c.status|lower|replace(' ','-') }}">{{ c.status }}</span></td>
+            <td style="font-family:var(--mono);font-size:0.65rem;color:var(--text-dim);" title="{{ c.blockchain_hash }}">{{ c.blockchain_hash[:12] }}…</td>
+            <td style="font-family:var(--mono);font-size:0.75rem;color:var(--text-dim);">{{ c.submitted_at[:16].replace('T',' ') }}</td>
+            <td>
+              <form method="post" action="{{ url_for('update_complaint_status', complaint_id=c.id) }}" style="display:flex;gap:4px;">
+                <select name="new_status" style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:4px 6px;border-radius:7px;font-size:0.72rem;font-family:inherit;">
+                  <option value="Received"    {% if c.status=='Received'    %}selected{% endif %}>Received</option>
+                  <option value="In Progress" {% if c.status=='In Progress' %}selected{% endif %}>In Progress</option>
+                  <option value="Resolved"    {% if c.status=='Resolved'    %}selected{% endif %}>Resolved</option>
+                  <option value="Needs Review"{% if c.status=='Needs Review'%}selected{% endif %}>Needs Review</option>
+                </select>
+                <button type="submit" class="primary-button btn-xs">✓</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
     {% else %}
-      <p class="empty-state">No complaints have been logged for this region yet.</p>
+    <div class="empty-state">No complaints registered yet.</div>
     {% endif %}
   </section>
 </div>
+
+<script>
+function generateReport() {
+  const box = document.getElementById('budget-output');
+  box.innerHTML = '<div style="color:var(--text-dim);font-size:0.8rem;">Generating report…</div>';
+  fetch('/api/citygpt/analyze', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({action: 'report'})
+  }).then(r => r.json()).then(d => {
+    if (d.success) {
+      box.innerHTML = `
+        <div style="font-size:0.8rem;display:flex;flex-direction:column;gap:6px;">
+          <div style="color:var(--success);font-weight:700;">✅ Report Generated: ${d.filename}</div>
+          ${Object.entries(d.metrics).map(([k,v])=>`
+            <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
+              <span style="color:var(--text-dim);">${k.replace(/_/g,' ')}</span>
+              <span style="font-family:var(--mono);color:var(--primary);">${v}</span>
+            </div>`).join('')}
+          <div style="font-family:var(--mono);font-size:0.65rem;color:var(--text-dim);margin-top:4px;">Audit Hash: ${d.audit_hash.slice(0,24)}…</div>
+        </div>`;
+    }
+  }).catch(() => { box.innerHTML = '<div style="color:var(--danger);">Report generation failed.</div>'; });
+}
+</script>
 {% endblock %}

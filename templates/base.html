@@ -1,48 +1,92 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <title>{% block title %}{{ app_name }} — {{ portal_tagline }}{% endblock %}</title>
+  <meta name="description" content="SmartCivic AI X — The world's first AI-powered Digital Governance Operating System for smart cities, municipalities and national administrations." />
+
+  <!-- Leaflet GIS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Three.js -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.min.js"></script>
+
+  <!-- Design System -->
   <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='compat.css') }}" />
 </head>
 <body>
+  <!-- Neural Network Particle Background -->
+  <canvas id="canvas-net"></canvas>
+
   <div class="page-shell">
+    <!-- ── Top Navigation ── -->
     <header class="topbar">
       <div class="brand">
-        <a href="{{ url_for('index') }}">{{ app_name }}</a>
-        <span class="brand-tag">{{ portal_tagline }}</span>
+        <a href="{{ url_for('index') }}" class="brand-logo">SmartCivic</a>
+        <span class="brand-tag">AI X</span>
       </div>
-      <div class="topbar-actions">
-        <a class="nav-link" href="#main">Home</a>
-        <a class="nav-link" href="#report-section">Report</a>
-        <a class="nav-link" href="#feed-section">Feed</a>
+
+      <nav class="topbar-nav">
+        <a class="nav-link" href="{{ url_for('index') }}#main">Home</a>
+        <a class="nav-link" href="{{ url_for('index') }}#tab-map">Live City Map</a>
+        <a class="nav-link" href="{{ url_for('index') }}#tab-twin">Digital Twin</a>
+        <a class="nav-link" href="{{ url_for('index') }}#tab-emergency">War Room</a>
+        <a class="nav-link" href="{{ url_for('index') }}#report-section">Report Issue</a>
+        <a class="nav-link" href="{{ url_for('index') }}#tab-predict">Predictions</a>
         <a class="nav-link" href="{{ url_for('referral') }}">Referral</a>
-        <a class="nav-link" href="{{ url_for('gallery') }}">Gallery</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <!-- Language Selector -->
+        <select id="lang-selector" class="secondary-button" style="padding:6px 10px;font-size:0.78rem;border-radius:9px;cursor:pointer;">
+          <option value="en">🌐 English</option>
+          <option value="hi">हिन्दी</option>
+          <option value="te">తెలుగు</option>
+          <option value="ta">தமிழ்</option>
+          <option value="kn">ಕನ್ನಡ</option>
+          <option value="mr">मराठी</option>
+          <option value="bn">বাংলা</option>
+          <option value="ur">اردو</option>
+        </select>
+
+        <!-- Accessibility -->
+        <button id="contrast-toggle" class="secondary-button" title="High Contrast" style="padding:6px 10px;font-size:0.78rem;border-radius:9px;">🌓</button>
+        <button id="size-toggle"     class="secondary-button" title="Large Text"   style="padding:6px 10px;font-size:0.78rem;border-radius:9px;">A+</button>
+
         {% if current_user %}
           <div class="user-chip">
             <span>{{ current_user.name }}</span>
             <small>{{ role_labels[current_user.role] }}</small>
           </div>
-          <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
-          <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+          <a class="primary-button" href="{{ url_for('dashboard') }}" style="padding:8px 16px;">Dashboard</a>
+          <a class="secondary-button" href="{{ url_for('logout') }}" style="padding:8px 16px;">Logout</a>
         {% else %}
-          <a class="nav-link" href="{{ url_for('login') }}">Login</a>
+          <a class="primary-button" href="{{ url_for('login') }}" style="padding:8px 16px;">⚡ Login</a>
         {% endif %}
-        <button id="theme-toggle" class="theme-toggle" type="button">🌙 Night</button>
       </div>
     </header>
 
     <main class="content">
+      <!-- Flash Messages -->
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
           <div class="flash-grid">
             {% for category, message in messages %}
-              <div class="flash-message flash-{{ category }}">{{ message }}</div>
+              <div class="flash-message flash-{{ category }}">
+                {% if category == 'success' %}✅{% else %}⚠️{% endif %}
+                {{ message }}
+              </div>
             {% endfor %}
           </div>
         {% endif %}
       {% endwith %}
+
       {% block content %}{% endblock %}
     </main>
   </div>

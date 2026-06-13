@@ -1,76 +1,107 @@
-{% extends 'base.html' %}
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCivic AI X — Secure Command Access</title>
+  <meta name="description" content="Authenticate to SmartCivic AI X Governance Platform" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='compat.css') }}" />
+</head>
+<body>
+<canvas id="canvas-net"></canvas>
 
-{% block title %}Login - Smart Civic{% endblock %}
+<div class="login-shell">
+  <div class="login-card">
+    <!-- Scanner overlay -->
+    <div class="scanner-overlay"></div>
 
-{% block content %}
-<div class="login-layout">
-  <section class="panel login-panel">
-    <div class="login-header">
-      <span class="brand-badge">{{ app_name }}</span>
-      <div>
-        <h2>{{ app_name }} Login</h2>
-        <p>Secure access to the professional civic portal.</p>
+    <!-- Biometric Ring -->
+    <div class="biometric-ring">🛡️</div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash-message flash-{{ category }}" style="margin-bottom:16px;">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <h1 class="login-title" id="login-title">SmartCivic AI X</h1>
+    <p class="login-sub" id="login-desc">SECURE COMMAND ACCESS · AUTHORIZATION REQUIRED</p>
+
+    <!-- Demo Credentials Box -->
+    <div class="credentials-box">
+      <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.1em;color:var(--primary);margin-bottom:10px;font-family:var(--mono);">
+        🔑 Demo Access Credentials
+      </div>
+      <div class="cred-tabs">
+        <button class="cred-tab active" data-cred="citizen" id="tab-btn-citizen">Citizen</button>
+        <button class="cred-tab" data-cred="dept" id="tab-btn-dept">Department</button>
+        <button class="cred-tab" data-cred="regional" id="tab-btn-regional">Admin</button>
+      </div>
+
+      <div class="cred-entry active" id="cred-citizen">
+        <div class="cred-row">
+          <span>Username</span>
+          <span>citizen1 <button class="copy-btn" onclick="copyText('citizen1')">copy</button></span>
+        </div>
+        <div class="cred-row">
+          <span>Password</span>
+          <span>citizen123 <button class="copy-btn" onclick="copyText('citizen123')">copy</button></span>
+        </div>
+        <div class="cred-row" style="margin-top:4px;">
+          <span>citizen2</span>
+          <span>user123</span>
+        </div>
+      </div>
+
+      <div class="cred-entry" id="cred-dept">
+        <div class="cred-row"><span>road_officer</span><span>road123</span></div>
+        <div class="cred-row"><span>waste_officer</span><span>waste123</span></div>
+        <div class="cred-row"><span>drain_officer</span><span>drain123</span></div>
+        <div class="cred-row"><span>water_officer</span><span>water123</span></div>
+        <div class="cred-row"><span>lighting_officer</span><span>light123</span></div>
+      </div>
+
+      <div class="cred-entry" id="cred-regional">
+        <div class="cred-row">
+          <span>host_admin</span>
+          <span>host123 <button class="copy-btn" onclick="copyText('host123')">copy</button></span>
+        </div>
+        <div class="cred-row"><span>north_officer</span><span>north123</span></div>
+        <div class="cred-row"><span>south_officer</span><span>south123</span></div>
       </div>
     </div>
 
+    <!-- Login Form -->
     <form method="post" class="login-form">
-      <label for="username">Username</label>
-      <input id="username" name="username" placeholder="Enter username" required autocomplete="username" />
-
-      <label for="password">Password</label>
-      <input id="password" name="password" type="password" placeholder="Enter password" required autocomplete="current-password" />
-
-      <button type="submit" class="primary-button">Sign In</button>
+      <div class="form-group">
+        <label for="username" id="label-username" style="font-size:0.82rem;font-weight:700;letter-spacing:0.04em;color:var(--text-dim);">ACCESS IDENTIFIER</label>
+        <input id="username" name="username" type="text" placeholder="Enter username…" autocomplete="username" required />
+      </div>
+      <div class="form-group">
+        <label for="password" id="label-pass" style="font-size:0.82rem;font-weight:700;letter-spacing:0.04em;color:var(--text-dim);">ACCESS PASSKEY</label>
+        <input id="password" name="password" type="password" placeholder="Enter password…" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="primary-button" style="justify-content:center;padding:14px;font-size:1rem;margin-top:8px;" id="btn-signin">
+        ⚡ Authenticate &amp; Enter
+      </button>
     </form>
-  </section>
 
-  <section class="panel account-panel">
-    <div class="tab-nav">
-      <button type="button" class="tab-button active" data-tab="citizen">Citizen</button>
-      <button type="button" class="tab-button" data-tab="department">Department</button>
-      <button type="button" class="tab-button" data-tab="regional">Host / Regional</button>
+    <div style="text-align:center;margin-top:20px;">
+      <a href="{{ url_for('index') }}" class="ghost-button btn-sm">← Return to Public Portal</a>
     </div>
 
-    <div class="tab-content active" id="tab-citizen">
-      <h3>Citizen accounts</h3>
-      <ul>
-        <li><strong>citizen1</strong> · <em>citizen123</em></li>
-        <li><strong>citizen2</strong> · <em>user123</em></li>
-      </ul>
+    <div style="text-align:center;margin-top:16px;font-family:var(--mono);font-size:0.65rem;color:var(--text-dim);opacity:0.5;">
+      SHA-256 ENCRYPTED · BLOCKCHAIN VERIFIED · RBAC ENFORCED
     </div>
-
-    <div class="tab-content" id="tab-department">
-      <h3>Department accounts</h3>
-      <ul>
-        <li><strong>road_officer</strong> · <em>road123</em></li>
-        <li><strong>waste_officer</strong> · <em>waste123</em></li>
-        <li><strong>drain_officer</strong> · <em>drain123</em></li>
-        <li><strong>water_officer</strong> · <em>water123</em></li>
-        <li><strong>lighting_officer</strong> · <em>light123</em></li>
-      </ul>
-    </div>
-
-    <div class="tab-content" id="tab-regional">
-      <h3>Host / regional accounts</h3>
-      <ul>
-        <li><strong>host_admin</strong> · <em>host123</em></li>
-        <li><strong>north_officer</strong> · <em>north123</em></li>
-        <li><strong>south_officer</strong> · <em>south123</em></li>
-      </ul>
-    </div>
-  </section>
+  </div>
 </div>
 
-<script>
-  const tabs = document.querySelectorAll('.tab-button');
-  const contents = document.querySelectorAll('.tab-content');
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      tabs.forEach((button) => button.classList.remove('active'));
-      contents.forEach((panel) => panel.classList.remove('active'));
-      tab.classList.add('active');
-      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
-    });
-  });
-</script>
-{% endblock %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

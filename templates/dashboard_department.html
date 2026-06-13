@@ -1,65 +1,120 @@
 {% extends 'base.html' %}
-
-{% block title %}Department Dashboard - Smart Civic{% endblock %}
-
+{% block title %}Department Command Center — SmartCivic AI X{% endblock %}
 {% block content %}
-<div class="dashboard-grid department-dashboard">
-  <section class="panel hero-panel">
-    <span class="brand-badge">{{ app_name }}</span>
-    <h1>Department Control Center</h1>
-    <p>As a {{ current_user.name }}, you can review and update reports assigned to your department through the SmartCivic portal.</p>
-  </section>
 
-  <section class="panel stats-panel">
-    <h2>Department Metrics</h2>
-    <div class="stats-grid">
-      <div class="stat-card"><strong>{{ summary.total }}</strong><span>Assigned reports</span></div>
-      <div class="stat-card"><strong>{{ summary.received }}</strong><span>New intake</span></div>
-      <div class="stat-card"><strong>{{ summary.in_progress }}</strong><span>In progress</span></div>
-      <div class="stat-card"><strong>{{ summary.resolved }}</strong><span>Resolved</span></div>
+<div class="dashboard-grid">
+  <!-- Command Header -->
+  <section class="panel panel-glow" style="background:radial-gradient(ellipse at 0% 0%,rgba(0,229,255,0.08) 0%,transparent 60%);">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;">
+      <div>
+        <div class="super-badge">🏢 DEPARTMENT COMMAND</div>
+        <h1 style="font-family:'Outfit',sans-serif;font-size:2rem;font-weight:900;margin-top:6px;">{{ summary.department }} Operations</h1>
+        <p style="color:var(--text-dim);">Live issue queue · AI prioritization · Officer dispatch · SLA monitoring</p>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <span class="pill pill-resolved" style="font-size:0.8rem;padding:6px 14px;">● ONLINE</span>
+      </div>
     </div>
   </section>
 
-  <section class="panel table-panel">
-    <h2>Assigned Complaints</h2>
-    {% if complaints %}
-      <div class="table-scroll">
-        <table class="dashboard-table">
-          <thead>
-            <tr>
-              <th>Ref</th>
-              <th>Issue</th>
-              <th>Citizen</th>
-              <th>Status</th>
-              <th>Region</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for complaint in complaints %}
-              <tr>
-                <td>{{ complaint.id[:8] }}</td>
-                <td>{{ complaint.issue_type }}</td>
-                <td>{{ complaint.reported_name }}</td>
-                <td><span class="status-pill status-{{ complaint.status|lower|replace(' ', '-') }}">{{ complaint.status }}</span></td>
-                <td>{{ complaint.region }}</td>
-                <td>
-                  <form method="post" action="{{ url_for('update_complaint_status', complaint_id=complaint.id) }}" class="status-form">
-                    <select name="new_status">
-                      {% for status in ['Received', 'In Progress', 'Resolved', 'Needs Review'] %}
-                        <option value="{{ status }}" {% if complaint.status == status %}selected{% endif %}>{{ status }}</option>
-                      {% endfor %}
-                    </select>
-                    <button type="submit" class="secondary-button">Save</button>
-                  </form>
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+  <!-- KPI Strip -->
+  <section class="panel" style="padding:20px;">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <strong>{{ summary.total }}</strong>
+        <span>Total Tickets</span>
       </div>
+      <div class="stat-card">
+        <strong style="color:var(--accent);">{{ summary.received }}</strong>
+        <span>New Intake</span>
+      </div>
+      <div class="stat-card">
+        <strong style="color:var(--warning);">{{ summary.in_progress }}</strong>
+        <span>In Progress</span>
+      </div>
+      <div class="stat-card">
+        <strong style="color:var(--success);">{{ summary.resolved }}</strong>
+        <span>Resolved</span>
+      </div>
+      <div class="stat-card">
+        <strong style="color:var(--danger);">{{ summary.critical }}</strong>
+        <span>Critical</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Active Issue Queue -->
+  <section class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h2 style="font-size:1.2rem;font-weight:700;">🎯 Live Issue Queue — AI Prioritized</h2>
+      <span style="font-size:0.78rem;color:var(--text-dim);font-family:var(--mono);">{{ complaints|length }} tickets</span>
+    </div>
+
+    {% if complaints %}
+    <div class="table-scroll">
+      <table class="dashboard-table">
+        <thead>
+          <tr>
+            <th>Ref ID</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Severity</th>
+            <th>Priority</th>
+            <th>Votes</th>
+            <th>Status</th>
+            <th>Officer</th>
+            <th>SLA Due</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in complaints | sort(attribute='priority_score', reverse=True) %}
+          <tr>
+            <td style="font-family:var(--mono);color:var(--primary);font-size:0.78rem;">{{ c.id[:8] }}</td>
+            <td><strong>{{ c.issue_type }}</strong></td>
+            <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ c.description }}">{{ c.description[:50] }}…</td>
+            <td><span class="ref-severity-badge" data-severity="{{ c.severity|lower }}">{{ c.severity }}</span></td>
+            <td>
+              <div style="display:flex;flex-direction:column;gap:3px;">
+                <span class="ref-severity-badge" data-severity="{{ c.priority_level|lower if c.priority_level == 'High' or c.priority_level == 'Critical' else 'medium' }}">{{ c.priority_level }}</span>
+                <span style="font-family:var(--mono);font-size:0.68rem;color:var(--text-dim);">Score: {{ c.priority_score }}</span>
+              </div>
+            </td>
+            <td style="font-family:var(--mono);font-size:0.9rem;color:var(--accent);">{{ c.votes }}</td>
+            <td><span class="status-pill status-{{ c.status|lower|replace(' ','-') }}">{{ c.status }}</span></td>
+            <td style="font-size:0.8rem;color:var(--text-dim);">{{ c.assigned_officer or '—' }}</td>
+            <td>
+              <div class="sla-timer">
+                {% set due = c.due_date[:16].replace('T',' ') %}
+                <span class="sla-ok">{{ due }}</span>
+              </div>
+            </td>
+            <td>
+              <div style="display:flex;flex-direction:column;gap:6px;min-width:180px;">
+                <!-- Status Update -->
+                <form method="post" action="{{ url_for('update_complaint_status', complaint_id=c.id) }}" style="display:flex;gap:4px;">
+                  <select name="new_status" style="flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:4px 6px;border-radius:7px;font-size:0.75rem;font-family:inherit;">
+                    <option value="Received"   {% if c.status=='Received'   %}selected{% endif %}>Received</option>
+                    <option value="In Progress"{% if c.status=='In Progress'%}selected{% endif %}>In Progress</option>
+                    <option value="Resolved"   {% if c.status=='Resolved'   %}selected{% endif %}>Resolved</option>
+                    <option value="Needs Review"{% if c.status=='Needs Review'%}selected{% endif %}>Needs Review</option>
+                  </select>
+                  <button type="submit" class="primary-button btn-xs">✓</button>
+                </form>
+                <!-- Officer Assign -->
+                <form method="post" action="{{ url_for('assign_officer', complaint_id=c.id) }}" style="display:flex;gap:4px;">
+                  <input name="officer_name" placeholder="Assign officer…" style="flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:4px 6px;border-radius:7px;font-size:0.75rem;font-family:inherit;" />
+                  <button type="submit" class="secondary-button btn-xs">Dispatch</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
     {% else %}
-      <p class="empty-state">No complaints are currently assigned to your department.</p>
+    <div class="empty-state">No issues assigned to {{ summary.department }} yet.</div>
     {% endif %}
   </section>
 </div>
